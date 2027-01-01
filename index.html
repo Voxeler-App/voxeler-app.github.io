@@ -82,6 +82,10 @@
   .system { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
   .system p { color: var(--soft); flex: 1; margin-bottom: .8rem; }
 
+  .release { margin-top: .8rem; }
+  .size { color: var(--soft); font-size: .9rem; margin-top: .35rem; }
+  .size:empty { display: none; }
+  details ul { margin-top: .9rem; padding-left: 1.2rem; color: var(--soft); }
   details { border-top: 1px solid var(--line); padding: .9rem 0; }
   details:last-of-type { border-bottom: 1px solid var(--line); }
   summary { cursor: pointer; font: 700 1.05rem var(--round); }
@@ -199,11 +203,16 @@
 
   <section class="wrap" id="download">
     <h2>Download</h2>
+    <p class="soft release" id="newest" hidden></p>
     <div class="systems">
-      <div class="system"><h3>macOS</h3><p>macOS 12 or later, on a Mac with Apple silicon.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-macos-arm64.dmg">Get the .dmg</a></div>
-      <div class="system"><h3>Windows</h3><p>Windows 10 or later, 64 bit, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-windows-x64.zip">Get the .zip</a></div>
-      <div class="system"><h3>Linux</h3><p>A 64 bit system from 2023 or later, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-linux-x64.tar.gz">Get the .tar.gz</a></div>
+      <div class="system"><h3>macOS</h3><p>macOS 12 or later, on a Mac with Apple silicon.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-macos-arm64.dmg">Get the .dmg</a><span class="size" data-file="Voxeler-macos-arm64.dmg"></span></div>
+      <div class="system"><h3>Windows</h3><p>Windows 10 or later, 64 bit, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-windows-x64.zip">Get the .zip</a><span class="size" data-file="Voxeler-windows-x64.zip"></span></div>
+      <div class="system"><h3>Linux</h3><p>A 64 bit system from 2023 or later, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-linux-x64.tar.gz">Get the .tar.gz</a><span class="size" data-file="Voxeler-linux-x64.tar.gz"></span></div>
     </div>
+    <details id="earlier" hidden>
+      <summary>Earlier versions</summary>
+      <ul></ul>
+    </details>
     <details>
       <summary>My system does not want to open it</summary>
       <p>Voxeler is not signed with a paid certificate yet, so your system asks about it once. On a Mac, try to open it, then go to System Settings &gt; Privacy &amp; Security and choose Open Anyway. On Windows, choose More info &gt; Run anyway.</p>
@@ -247,6 +256,39 @@ cmake --build build</pre>
 </footer>
 
 <script>
+  // What GitHub knows about the releases. Without an answer the page stays as it is, and its buttons still get the newest version.
+  const project = "https://github.com/Voxeler-App/Voxeler/";
+  const linkTo = (release, text) => {
+    const link = document.createElement("a");
+    link.href = release.html_url.startsWith(project) ? release.html_url : project + "releases";
+    link.textContent = text;
+    return link;
+  };
+  const day = release => new Date(release.published_at).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" });
+  const showReleases = releases => {
+    const [newest, ...earlier] = releases.filter(r => !r.draft && !r.prerelease);
+    if (!newest) return;
+    const line = document.querySelector("#newest");
+    line.append(`Version ${newest.tag_name.replace(/^v/, "")}, from ${day(newest)}. `, linkTo(newest, "What is new"));
+    line.hidden = false;
+    for (const file of newest.assets) {
+      const size = document.querySelector(`[data-file="${CSS.escape(file.name)}"]`);
+      if (size) size.textContent = `${(file.size / 1e6).toFixed(1)} MB`;
+    }
+    if (!earlier.length) return;
+    const list = document.querySelector("#earlier");
+    for (const release of earlier) {
+      const item = document.createElement("li");
+      item.append(linkTo(release, release.tag_name.replace(/^v/, "")), `, from ${day(release)}`);
+      list.querySelector("ul").append(item);
+    }
+    list.hidden = false;
+  };
+  fetch("https://api.github.com/repos/Voxeler-App/Voxeler/releases?per_page=10", { headers: { Accept: "application/vnd.github+json" } })
+    .then(answer => answer.ok ? answer.json() : [])
+    .then(showReleases)
+    .catch(problem => console.warn("The releases could not be read.", problem));
+
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const film = document.querySelector("video");
     film.autoplay = false;
