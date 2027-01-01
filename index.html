@@ -3,16 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Voxeler: build small worlds out of cubes</title>
-<meta name="description" content="A free voxel editor with a path tracer inside, for macOS, Windows and Linux.">
-<meta property="og:title" content="Voxeler">
+<title>Voxeler: free voxel editor for macOS, Windows and Linux</title>
+<meta name="description" content="A free, open source voxel editor with a path tracer inside. Sculpt, light and animate voxel art, open .vox files and export models for games.">
+<link rel="canonical" href="https://voxeler-app.github.io/">
+<meta property="og:site_name" content="Voxeler">
+<meta property="og:title" content="Voxeler, a free voxel editor">
 <meta property="og:description" content="Build small worlds, one cube at a time. Then light them for real.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://voxeler-app.github.io/">
 <meta property="og:image" content="https://voxeler-app.github.io/media/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="media/icon.png">
 <link rel="apple-touch-icon" href="media/icon-touch.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Voxeler",
+      "url": "https://voxeler-app.github.io/"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Voxeler",
+      "description": "A free, open source voxel editor with a path tracer inside.",
+      "url": "https://voxeler-app.github.io/",
+      "image": "https://voxeler-app.github.io/media/share.jpg",
+      "screenshot": "https://voxeler-app.github.io/media/app-sculpt.webp",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "macOS 12 or later, Windows 10 or later, Linux",
+      "downloadUrl": "https://github.com/Voxeler-App/Voxeler/releases/latest",
+      "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+      "sameAs": "https://github.com/Voxeler-App/Voxeler",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+    }
+  ]
+}
+</script>
 <style>
   :root {
     --night: #0d1017;
@@ -196,7 +226,7 @@
       <div style="--c:var(--red)"><h3>Make it move</h3><p>Keys for objects and for voxels. Save turntables as video or GIF, or sprite sheets.</p></div>
       <div style="--c:var(--yellow)"><h3>Put it in a game</h3><p>Closed, light meshes with textures, levels of detail and animation, as <code>.glb</code> or OBJ.</p></div>
       <div style="--c:var(--green)"><h3>Drop it into Godot</h3><p>A plugin turns scenes into nodes, and follows the file when you change it.</p></div>
-      <div style="--c:var(--cyan)"><h3>Bring your files</h3><p>Opens and writes <code>.vox</code>. Imports meshes, points, pictures and height maps.</p></div>
+      <div style="--c:var(--cyan)"><h3>Bring your files</h3><p>Opens and writes <code>.vox</code>, so your MagicaVoxel models can come along. Imports meshes, points, pictures and height maps.</p></div>
       <div style="--c:var(--violet)"><h3>Invite an assistant</h3><p>An MCP server lets an AI build, light and film scenes, inside the folders you choose.</p></div>
       <div style="--c:var(--pink)"><h3>Keep it to yourself</h3><p>No account, no ads, no tracking. Your scenes stay on your computer.</p></div>
     </div>
@@ -208,7 +238,7 @@
     <div class="systems">
       <div class="system"><h3>macOS</h3><p>macOS 12 or later, on a Mac with Apple silicon.</p><a class="button" href="https://github.com/Voxeler-App/Voxeler/releases/latest/download/Voxeler-macos-arm64.dmg">Get the .dmg</a><span class="size" data-file="Voxeler-macos-arm64.dmg"></span></div>
       <div class="system"><h3>Windows</h3><p>Windows 10 or later, 64 bit, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/Voxeler-App/Voxeler/releases/latest/download/Voxeler-windows-x64.zip">Get the .zip</a><span class="size" data-file="Voxeler-windows-x64.zip"></span></div>
-      <div class="system"><h3>Linux</h3><p>A 64 bit system from 2023 or later, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/Voxeler-App/Voxeler/releases/latest/download/Voxeler-linux-x64.tar.gz">Get the .tar.gz</a><span class="size" data-file="Voxeler-linux-x64.tar.gz"></span></div>
+      <div class="system"><h3>Linux</h3><p>Ubuntu 24.04, Debian 12 or later, or another 64 bit system with glibc 2.36, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/Voxeler-App/Voxeler/releases/latest/download/Voxeler-linux-x64.tar.gz">Get the .tar.gz</a><span class="size" data-file="Voxeler-linux-x64.tar.gz"></span></div>
     </div>
     <details id="earlier" hidden>
       <summary>Earlier versions</summary>
