@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voxeler: build small worlds out of cubes</title>
+<meta name="description" content="A free voxel editor with a path tracer inside, for macOS, Windows and Linux.">
+<meta property="og:title" content="Voxeler">
+<meta property="og:description" content="Build small worlds, one cube at a time. Then light them for real.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://voxeler-app.github.io/">
+<meta property="og:image" content="https://voxeler-app.github.io/media/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffcc33' d='M16 2 29 9 16 16 3 9z'/%3E%3Cpath fill='%23ff4438' d='M3 9l13 7v14L3 23z'/%3E%3Cpath fill='%238f62ff' d='M29 9l-13 7v14l13-7z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --night: #0d1017;
+    --panel: #171b24;
+    --line: #2a303d;
+    --text: #eef0f5;
+    --soft: #aab2c2;
+    --red: #ff4438;
+    --yellow: #ffcc33;
+    --cyan: #35d6ff;
+    --green: #58d68d;
+    --pink: #ff8fc4;
+    --violet: #a586ff;
+    --orange: #ff9a2e;
+    --round: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Display", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--night); color: var(--text); font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  img, video { display: block; max-width: 100%; height: auto; }
+  a { color: var(--cyan); text-underline-offset: .2em; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; border-radius: 4px; }
+  h1, h2, h3 { font-family: var(--round); line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+  h1 { font-size: clamp(2.3rem, 5.4vw, 4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 800; }
+  h3 { font-size: 1.15rem; font-weight: 700; }
+  p { text-wrap: pretty; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+  .wrap { width: min(1160px, 100% - 2.5rem); margin-inline: auto; }
+  .soft { color: var(--soft); }
+
+  nav { display: flex; gap: 1.5rem; align-items: center; padding: 1.1rem 0; }
+  nav a { color: var(--text); text-decoration: none; }
+  nav a:hover { text-decoration: underline; }
+  nav .name { font: 800 1.25rem var(--round); margin-right: auto; }
+
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: center; padding: 2rem 0 5rem; }
+  .hero p { font-size: 1.2rem; margin: 1.3rem 0 2rem; max-width: 34ch; color: var(--soft); }
+  .hero video { width: 100%; aspect-ratio: 1; mask-image: radial-gradient(closest-side, #000 86%, transparent); }
+  .hero figcaption { font-size: .9rem; color: var(--soft); text-align: center; }
+
+  .buttons { display: flex; flex-wrap: wrap; gap: .8rem; }
+  .button { display: inline-block; padding: .75rem 1.25rem; border-radius: 6px; font: 700 1.02rem var(--round); text-decoration: none; color: #14100a; background: var(--orange); box-shadow: 0 5px 0 #a85c0f; }
+  .button:hover { transform: translateY(2px); box-shadow: 0 3px 0 #a85c0f; }
+  .button:active { transform: translateY(5px); box-shadow: none; }
+  .button.plain { background: #313849; color: var(--text); box-shadow: 0 5px 0 #1b202b; }
+  .button.pink { background: var(--pink); box-shadow: 0 5px 0 #a64a78; }
+
+  .title { width: 100%; }
+  section { padding: 5rem 0; }
+  .step { display: grid; grid-template-columns: 1fr 2.1fr; gap: 3rem; align-items: center; }
+  .step + .step { margin-top: 5rem; }
+  .step p { margin-top: .9rem; color: var(--soft); }
+  .step img { border-radius: 10px; border: 1px solid var(--line); }
+
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .6rem; margin-top: 2.2rem; }
+  .gallery figure { position: relative; overflow: hidden; border-radius: 8px; background: var(--panel); }
+  .gallery img { width: 100%; aspect-ratio: 1; transition: transform .35s ease; }
+  .gallery figure:hover img { transform: scale(1.06); }
+  .gallery figcaption { position: absolute; inset: auto 0 0; padding: 1.6rem .8rem .55rem; font: 700 .95rem var(--round); background: linear-gradient(transparent, rgb(8 10 15 / .85)); }
+
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2.2rem 2.5rem; margin-top: 2.4rem; }
+  .facts h3 { padding-left: 1.55rem; position: relative; }
+  .facts h3::before { content: ""; position: absolute; left: 0; top: .22em; width: .85em; height: .85em; border-radius: 2px; background: var(--c); }
+  .facts p { margin-top: .4rem; color: var(--soft); }
+
+  .systems { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 2.2rem 0 1.8rem; }
+  .system { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 1.5rem; display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+  .system p { color: var(--soft); flex: 1; margin-bottom: .8rem; }
+
+  details { border-top: 1px solid var(--line); padding: .9rem 0; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font: 700 1.05rem var(--round); }
+  pre { background: #080a0f; border: 1px solid var(--line); border-radius: 8px; padding: 1rem 1.1rem; margin-top: .9rem; overflow-x: auto; line-height: 1.7; }
+  .build { display: grid; grid-template-columns: 1fr 1.6fr; gap: 3rem; }
+  .build > div { min-width: 0; }
+  .build > div > p { margin-top: .9rem; color: var(--soft); }
+  .build pre + p, details p { margin-top: .9rem; color: var(--soft); }
+
+  .thanks { text-align: center; }
+  .thanks p { margin: 1rem auto 1.8rem; max-width: 46ch; color: var(--soft); }
+  .thanks .buttons { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 1.8rem 0 3rem; color: var(--soft); font-size: .95rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 1.6rem; }
+  footer span { margin-right: auto; }
+
+  @media (max-width: 860px) {
+    .hero, .step, .build { grid-template-columns: 1fr; gap: 2rem; }
+    .hero { padding-bottom: 3rem; }
+    section { padding: 3.5rem 0; }
+    nav { gap: 1.1rem; }
+    .gallery { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .gallery img, .button { transition: none; transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <nav>
+    <a class="name" href="#top">Voxeler</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#download">Download</a>
+    <a href="https://github.com/voxeler-app/Voxeler">GitHub</a>
+  </nav>
+  <div class="hero" id="top">
+    <div>
+      <h1>Build small worlds, one cube at a time.</h1>
+      <p>Then light them for real. Voxeler is a free voxel editor with a path tracer inside.</p>
+      <div class="buttons">
+        <a class="button" href="#download">Download</a>
+        <a class="button plain" href="#build">Build it yourself</a>
+      </div>
+    </div>
+    <figure>
+      <video src="media/astra.mp4" poster="media/astra-still.webp" width="1080" height="1080" autoplay muted loop playsinline aria-label="A glowing jellyfish of voxels, turning while its tentacles move"></video>
+      <figcaption>Astra, an animated turntable straight out of Voxeler</figcaption>
+    </figure>
+  </div>
+</header>
+
+<img class="title" src="media/title.webp" width="1600" height="460" alt="VOXELER, written with voxels of plastic, light, glass and wax">
+
+<main>
+  <section class="wrap">
+    <div class="step">
+      <div>
+        <h2>Sculpt</h2>
+        <p>Brushes, boxes, lines, stamps and mirrors. Pull a wall up, carve a window, copy the tower three times and edit all four at once.</p>
+        <p>Feeling lazy? One line of script grows a landscape.</p>
+      </div>
+      <img src="media/app-sculpt.webp" width="1920" height="1200" loading="lazy" alt="The Sculpt page, with a castle made of towers and walls">
+    </div>
+    <div class="step">
+      <div>
+        <h2>Light</h2>
+        <p>Turn colors into glass, gold, wax or neon. Pick one of four looks, drag the sun around, and the picture sharpens while you watch.</p>
+        <p>A Full HD image takes about three seconds on an M1.</p>
+      </div>
+      <img src="media/app-render-night.webp" width="1920" height="1200" loading="lazy" alt="The Render page at night, with a flying saucer that lights the meadow below it">
+    </div>
+  </section>
+
+  <section class="wrap" id="gallery">
+    <h2>Every one of these is made of cubes</h2>
+    <p class="soft" style="margin-top:.8rem;max-width:62ch">An AI assistant built them through Voxeler's own server, and Voxeler took the pictures. Yours can join in too.</p>
+    <div class="gallery">
+      <figure><img src="media/castle.webp" width="720" height="720" loading="lazy" alt="Castle with a moat"><figcaption>Castle</figcaption></figure>
+      <figure><img src="media/ufo.webp" width="720" height="720" loading="lazy" alt="Flying saucer with a green beam"><figcaption>Visitors</figcaption></figure>
+      <figure><img src="media/island.webp" width="720" height="720" loading="lazy" alt="Floating island with a cherry tree"><figcaption>Floating island</figcaption></figure>
+      <figure><img src="media/volcano.webp" width="720" height="720" loading="lazy" alt="Volcano with running lava"><figcaption>Volcano</figcaption></figure>
+      <figure><img src="media/jellyfish.webp" width="720" height="720" loading="lazy" alt="Glowing jellyfish"><figcaption>Jellyfish</figcaption></figure>
+      <figure><img src="media/mushroom.webp" width="720" height="720" loading="lazy" alt="Mushroom house"><figcaption>Mushroom house</figcaption></figure>
+      <figure><img src="media/potions.webp" width="720" height="720" loading="lazy" alt="Three glowing potions"><figcaption>Potions</figcaption></figure>
+      <figure><img src="media/train.webp" width="720" height="720" loading="lazy" alt="Steam train"><figcaption>Steam train</figcaption></figure>
+      <figure><img src="media/fireworks.webp" width="720" height="720" loading="lazy" alt="Fireworks above the number 2027"><figcaption>Fireworks</figcaption></figure>
+      <figure><img src="media/owl.webp" width="720" height="720" loading="lazy" alt="Owl on a branch"><figcaption>Owl</figcaption></figure>
+      <figure><img src="media/city.webp" width="720" height="720" loading="lazy" alt="City at night"><figcaption>City at night</figcaption></figure>
+      <figure><img src="media/cake.webp" width="720" height="720" loading="lazy" alt="Strawberry cake with a slice missing"><figcaption>Strawberry cake</figcaption></figure>
+      <figure><img src="media/pumpkin.webp" width="720" height="720" loading="lazy" alt="Carved pumpkin with a candle inside"><figcaption>Pumpkin</figcaption></figure>
+      <figure><img src="media/windmill.webp" width="720" height="720" loading="lazy" alt="Windmill among flowers"><figcaption>Windmill</figcaption></figure>
+      <figure><img src="media/window.webp" width="720" height="720" loading="lazy" alt="Stained glass window"><figcaption>Stained glass</figcaption></figure>
+      <figure><img src="media/wave.webp" width="720" height="720" loading="lazy" alt="Great wave with a small boat"><figcaption>The wave</figcaption></figure>
+      <figure><img src="media/penguins.webp" width="720" height="720" loading="lazy" alt="Two penguins on ice"><figcaption>Penguins</figcaption></figure>
+      <figure><img src="media/campfire.webp" width="720" height="720" loading="lazy" alt="Tent beside a campfire"><figcaption>Campfire</figcaption></figure>
+      <figure><img src="media/pagoda.webp" width="720" height="720" loading="lazy" alt="Pagoda with lanterns"><figcaption>Pagoda</figcaption></figure>
+      <figure><img src="media/galaxy.webp" width="720" height="720" loading="lazy" alt="Spiral galaxy"><figcaption>Galaxy</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>And then?</h2>
+    <div class="facts">
+      <div style="--c:var(--red)"><h3>Make it move</h3><p>Keys for objects and for voxels. Save turntables as video or GIF, or sprite sheets.</p></div>
+      <div style="--c:var(--yellow)"><h3>Put it in a game</h3><p>Closed, light meshes with textures, levels of detail and animation, as <code>.glb</code> or OBJ.</p></div>
+      <div style="--c:var(--green)"><h3>Drop it into Godot</h3><p>A plugin turns scenes into nodes, and follows the file when you change it.</p></div>
+      <div style="--c:var(--cyan)"><h3>Bring your files</h3><p>Opens and writes <code>.vox</code>. Imports meshes, points, pictures and height maps.</p></div>
+      <div style="--c:var(--violet)"><h3>Invite an assistant</h3><p>An MCP server lets an AI build, light and film scenes, inside the folders you choose.</p></div>
+      <div style="--c:var(--pink)"><h3>Keep it to yourself</h3><p>No account, no ads, no tracking. Your scenes stay on your computer.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="download">
+    <h2>Download</h2>
+    <div class="systems">
+      <div class="system"><h3>macOS</h3><p>macOS 12 or later, on a Mac with Apple silicon.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-macos-arm64.dmg">Get the .dmg</a></div>
+      <div class="system"><h3>Windows</h3><p>Windows 10 or later, 64 bit, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-windows-x64.zip">Get the .zip</a></div>
+      <div class="system"><h3>Linux</h3><p>A 64 bit system from 2023 or later, with a graphics driver that has Vulkan. Brand new.</p><a class="button" href="https://github.com/voxeler-app/Voxeler/releases/latest/download/Voxeler-linux-x64.tar.gz">Get the .tar.gz</a></div>
+    </div>
+    <details>
+      <summary>My system does not want to open it</summary>
+      <p>Voxeler is not signed with a paid certificate yet, so your system asks about it once. On a Mac, try to open it, then go to System Settings &gt; Privacy &amp; Security and choose Open Anyway. On Windows, choose More info &gt; Run anyway.</p>
+    </details>
+    <details>
+      <summary>What does "brand new" mean?</summary>
+      <p>Voxeler grew up on the Mac, and that is where it is tested most. On Windows and Linux, expect a bug or two, and please <a href="https://github.com/voxeler-app/Voxeler/issues">tell us</a> about them. The extra renderers (Cycles, LuxCore, Mitsuba) are for Macs only so far.</p>
+    </details>
+  </section>
+
+  <section class="wrap build" id="build">
+    <div>
+      <h2>Build it yourself</h2>
+      <p>You need Git, CMake, Ninja and a C++20 compiler. Everything else is fetched for you, at fixed versions.</p>
+      <p>The <a href="https://github.com/voxeler-app/Voxeler#build-from-source">README</a> has the details for each system.</p>
+    </div>
+    <div>
+      <pre>git clone https://github.com/voxeler-app/Voxeler.git
+cd Voxeler
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build</pre>
+    </div>
+  </section>
+
+  <section class="wrap thanks">
+    <h2>Did it make you smile?</h2>
+    <p>Voxeler is free. A small donation buys its maker time to work on it.</p>
+    <div class="buttons">
+      <a class="button pink" href="https://github.com/sponsors/Voxeler-App">Donate</a>
+      <a class="button plain" href="https://github.com/voxeler-app/Voxeler">Star it on GitHub</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Voxeler is open source, under the <a href="https://github.com/voxeler-app/Voxeler/blob/main/LICENSE">GPL 3.0</a>.</span>
+    <a href="https://github.com/voxeler-app/Voxeler/blob/main/docs/GUIDE.md">Guide</a>
+    <a href="https://github.com/voxeler-app/Voxeler/issues">Report a bug</a>
+  </div>
+</footer>
+
+<script>
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const film = document.querySelector("video");
+    film.autoplay = false;
+    film.pause();
+    film.controls = true;
+  }
+</script>
+</body>
+</html>
